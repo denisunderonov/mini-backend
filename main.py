@@ -1,6 +1,13 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+
+
 
 app = FastAPI()
+
+class TaskCreate(BaseModel):
+    title: str
+    done: bool = False
 
 TASKS = [
     {"id": 1, "title": "Купить хлеб", "done": False},
@@ -21,3 +28,10 @@ def get_task(task_id: int):
     for task in TASKS:
         if task["id"] == task_id:
             return task
+
+@app.post("/tasks")
+def create_task(payload: dict):
+    new_id = max((task["id"] for task in TASKS), default=0) + 1
+    new_task = {"id": new_id, "title": payload.title, "done": payload.done}
+    TASKS.append(new_task)
+    return new_task
